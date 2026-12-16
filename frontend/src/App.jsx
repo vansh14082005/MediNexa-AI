@@ -1,4 +1,41 @@
+import { useEffect, useState } from 'react'
+
+const API_URL = 'http://127.0.0.1:8000'
+
 function App() {
+  // "checking" -> "online" -> or "offline"
+  const [status, setStatus] = useState('checking')
+  const [database, setDatabase] = useState('')
+
+  // Ask the backend if it is alive when the page first loads.
+  useEffect(() => {
+    fetch(`${API_URL}/api/health`)
+      .then((response) => response.json())
+      .then((data) => {
+        setStatus('online')
+        setDatabase(data.database)
+      })
+      .catch(() => setStatus('offline'))
+  }, [])
+
+  const badge = {
+    checking: {
+      label: 'Checking backend...',
+      style: 'bg-slate-100 text-slate-600',
+      dot: 'bg-slate-400',
+    },
+    online: {
+      label: `Backend online · Database ${database}`,
+      style: 'bg-emerald-100 text-emerald-700',
+      dot: 'bg-emerald-500',
+    },
+    offline: {
+      label: 'Backend offline',
+      style: 'bg-red-100 text-red-700',
+      dot: 'bg-red-500',
+    },
+  }[status]
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-teal-50 text-slate-800">
       {/* Top navigation bar */}
@@ -43,6 +80,14 @@ function App() {
           <button className="rounded-xl border border-slate-300 bg-white px-6 py-3 font-semibold text-slate-700 transition hover:bg-slate-50">
             Learn More
           </button>
+        </div>
+
+        {/* Live backend status */}
+        <div
+          className={`mt-12 inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium ${badge.style}`}
+        >
+          <span className={`h-2.5 w-2.5 rounded-full ${badge.dot}`} />
+          {badge.label}
         </div>
       </main>
 
