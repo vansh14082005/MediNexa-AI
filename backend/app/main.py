@@ -6,7 +6,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app import models  # noqa: F401  (loads all tables so SQLAlchemy knows them)
-from app.api.routes import health
+from app.api.routes import auth, health
 from app.core.config import settings
 from app.db.database import Base, engine
 
@@ -36,6 +36,7 @@ app.add_middleware(
 
 # Plug in the API routes.
 app.include_router(health.router, prefix="/api")
+app.include_router(auth.router, prefix="/api")
 
 
 @app.get("/")
